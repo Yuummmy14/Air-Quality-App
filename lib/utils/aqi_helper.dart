@@ -31,8 +31,8 @@ class AqiHelper {
         shortLabel: 'Baik',
         healthAdvice:
             'Kualitas udara sangat baik dan minim risiko polusi. Aman untuk beraktivitas di luar ruangan.',
-        color: Color(0xFF009966),
-        backgroundColor: Color(0xFFE6F5F0),
+        color: Color(0xFF006D30),
+        backgroundColor: Color(0xFF92F5A4),
         icon: Icons.sentiment_very_satisfied_rounded,
       );
     }
@@ -42,8 +42,8 @@ class AqiHelper {
         shortLabel: 'Sedang',
         healthAdvice:
             'Kualitas udara dapat diterima. Kelompok yang sangat sensitif sebaiknya mengurangi aktivitas berat di luar.',
-        color: Color(0xFFD99B00),
-        backgroundColor: Color(0xFFFFF7E0),
+        color: Color(0xFF733F00),
+        backgroundColor: Color(0xFFFFDBBE),
         icon: Icons.sentiment_satisfied_rounded,
       );
     }
@@ -53,8 +53,8 @@ class AqiHelper {
         shortLabel: 'Sensitif',
         healthAdvice:
             'Anak-anak, lansia, dan penderita gangguan pernapasan sebaiknya membatasi aktivitas di luar ruangan.',
-        color: Color(0xFFFF7E00),
-        backgroundColor: Color(0xFFFFF0E0),
+        color: Color(0xFFC2410C),
+        backgroundColor: Color(0xFFFFEDD5),
         icon: Icons.sentiment_neutral_rounded,
       );
     }
@@ -64,8 +64,8 @@ class AqiHelper {
         shortLabel: 'Tidak Sehat',
         healthAdvice:
             'Setiap orang mulai berisiko merasakan dampak kesehatan. Gunakan masker dan kurangi aktivitas luar ruang.',
-        color: Color(0xFFCC0033),
-        backgroundColor: Color(0xFFFAE6EB),
+        color: Color(0xFFBA1A1A),
+        backgroundColor: Color(0xFFFFDAD6),
         icon: Icons.sentiment_dissatisfied_rounded,
       );
     }
@@ -75,8 +75,8 @@ class AqiHelper {
         shortLabel: 'Sangat Tidak Sehat',
         healthAdvice:
             'Peringatan kesehatan: seluruh populasi berisiko terdampak serius. Hindari aktivitas di luar ruangan.',
-        color: Color(0xFF660099),
-        backgroundColor: Color(0xFFF0E6F5),
+        color: Color(0xFF6B21A8),
+        backgroundColor: Color(0xFFF3E8FF),
         icon: Icons.warning_amber_rounded,
       );
     }
@@ -86,7 +86,7 @@ class AqiHelper {
       healthAdvice:
           'Kondisi darurat kesehatan! Tetap berada di dalam ruangan dengan sirkulasi udara tertutup.',
       color: Color(0xFF7E0023),
-      backgroundColor: Color(0xFFF3E6EA),
+      backgroundColor: Color(0xFFFCE7F3),
       icon: Icons.dangerous_rounded,
     );
   }
