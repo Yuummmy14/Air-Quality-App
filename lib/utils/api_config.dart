@@ -6,12 +6,10 @@ class ApiConfig {
 
   /// Token WAQI API.
   ///
-  /// Jalankan aplikasi dengan:
-  /// `flutter run --dart-define=WAQI_TOKEN=token_kamu`
-  /// Default `'demo'` hanya mendukung pencarian kota `'shanghai'`.
+  /// Dapat di-override saat build/run dengan `--dart-define=WAQI_TOKEN=...`.
   static const String waqiToken = String.fromEnvironment(
     'WAQI_TOKEN',
-    defaultValue: 'demo',
+    defaultValue: 'ea97b8f8e46a021574d45f90fce77ebdd318354d',
   );
 
   static const Duration requestTimeout = Duration(seconds: 15);
