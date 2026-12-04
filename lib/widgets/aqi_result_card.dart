@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
 import 'aqi_display_data.dart';
+import 'udara_kita_palette.dart';
 
-/// Tampilan state *Success* yang menampilkan skor AQI, kategori, saran
-/// kesehatan, dan detail polutan.
+/// Tampilan state *Success* bergaya UdaraKita: kartu AQI utama + grid 3
+/// metrik (PM2.5, PM10, Suhu) + kartu Indeks Standar.
 class AqiResultCard extends StatelessWidget {
   const AqiResultCard({
     super.key,
@@ -16,315 +17,245 @@ class AqiResultCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final metrics = _buildMetrics();
+    final badgeLabel = data.shortCategoryLabel.trim().isNotEmpty
+        ? data.shortCategoryLabel
+        : data.categoryLabel;
+    final updatedSubtitle = data.updatedAt.trim().isNotEmpty
+        ? 'Diperbarui ${data.updatedAt} • WAQI API'
+        : 'Diperbarui baru saja • WAQI API';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Card(
-          elevation: 0,
-          color: data.categoryBackgroundColor,
-          shape: RoundedRectangleBorder(
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: UdaraKitaPalette.surfaceContainerLowest,
             borderRadius: BorderRadius.circular(20),
-            side: BorderSide(
-              color: data.categoryColor.withValues(alpha: 0.4),
-              width: 1.2,
-            ),
+            border: Border.all(color: UdaraKitaPalette.outlineVariant),
           ),
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(
-                      Icons.location_on_rounded,
-                      color: data.categoryColor,
-                      size: 22,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            data.cityName,
-                            style: theme.textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          if (data.updatedAt.isNotEmpty) ...[
-                            const SizedBox(height: 2),
-                            Text(
-                              'Diperbarui: ${data.updatedAt}',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                    if (onRefresh != null)
-                      IconButton(
-                        tooltip: 'Perbarui data',
-                        onPressed: onRefresh,
-                        icon: Icon(
-                          Icons.refresh_rounded,
-                          color: data.categoryColor,
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 20),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Column(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '${data.aqi}',
-                          style: theme.textTheme.displayMedium?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            color: data.categoryColor,
-                            height: 1.0,
+                          data.cityName,
+                          style: const TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w700,
+                            color: UdaraKitaPalette.onSurface,
+                            height: 1.25,
                           ),
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: 2),
                         Text(
-                          'US AQI',
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 0.6,
+                          updatedSubtitle,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            color: UdaraKitaPalette.onSurfaceVariant,
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(width: 20),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: data.categoryBackgroundColor,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      badgeLabel,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: data.categoryColor,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Text(
+                    '${data.aqi}',
+                    style: TextStyle(
+                      fontSize: 36,
+                      fontWeight: FontWeight.w700,
+                      color: data.categoryColor,
+                      height: 1.1,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  const Text(
+                    'AQI US',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: UdaraKitaPalette.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text(
+                data.healthAdvice,
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: UdaraKitaPalette.onSurfaceVariant,
+                  height: 1.45,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.only(top: 16),
+                decoration: const BoxDecoration(
+                  border: Border(
+                    top: BorderSide(color: UdaraKitaPalette.surfaceContainer),
+                  ),
+                ),
+                child: Row(
+                  children: [
                     Expanded(
-                      child: Align(
-                        alignment: Alignment.centerRight,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 10,
-                          ),
-                          decoration: BoxDecoration(
-                            color: data.categoryColor,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                data.categoryIcon,
-                                color: Colors.white,
-                                size: 20,
-                              ),
-                              const SizedBox(width: 8),
-                              Flexible(
-                                child: Text(
-                                  data.categoryLabel,
-                                  style: theme.textTheme.labelLarge?.copyWith(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                      child: _PollutantBox(
+                        label: 'PM2.5',
+                        value: data.pm25 != null
+                            ? '${_formatNumber(data.pm25!)} µg'
+                            : '-',
+                        valueColor: UdaraKitaPalette.onSurface,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _PollutantBox(
+                        label: 'PM10',
+                        value: data.pm10 != null
+                            ? '${_formatNumber(data.pm10!)} µg'
+                            : '-',
+                        valueColor: UdaraKitaPalette.onSurface,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _PollutantBox(
+                        label: 'Suhu',
+                        value: data.temperature != null
+                            ? '${_formatNumber(data.temperature!)}°C'
+                            : '-',
+                        valueColor: UdaraKitaPalette.primary,
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 18),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: LinearProgressIndicator(
-                    value: (data.aqi / 300).clamp(0.0, 1.0),
-                    minHeight: 8,
-                    backgroundColor: Colors.white.withValues(alpha: 0.7),
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      data.categoryColor,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: 14),
-        Card(
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-            side: BorderSide(color: theme.colorScheme.outlineVariant),
+        const SizedBox(height: 16),
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: UdaraKitaPalette.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(20),
           ),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(
-                  Icons.health_and_safety_rounded,
-                  color: data.categoryColor,
-                  size: 24,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Saran Kesehatan',
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        data.healthAdvice,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 14),
-        Card(
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-            side: BorderSide(color: theme.colorScheme.outlineVariant),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          child: const Row(
+            children: [
+              Icon(
+                Icons.eco_outlined,
+                size: 22,
+                color: UdaraKitaPalette.secondary,
+              ),
+              SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Detail Polutan',
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
+                      'Indeks Standar',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: UdaraKitaPalette.onSurface,
                       ),
                     ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.secondaryContainer,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        'Dominan: ${data.dominantPollutant}',
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: theme.colorScheme.onSecondaryContainer,
-                          fontWeight: FontWeight.w600,
-                        ),
+                    SizedBox(height: 2),
+                    Text(
+                      '0–50 Baik • 51–100 Sedang • 101+ Tidak Sehat',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: UdaraKitaPalette.onSurfaceVariant,
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
-                if (metrics.isEmpty)
-                  Text(
-                    'Detail polutan tidak tersedia untuk stasiun ini.',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  )
-                else
-                  Wrap(
-                    spacing: 10,
-                    runSpacing: 10,
-                    children: metrics
-                        .map((item) => _MetricTile(label: item.$1, value: item.$2))
-                        .toList(),
-                  ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ],
     );
   }
 
-  List<(String, String)> _buildMetrics() {
-    final result = <(String, String)>[];
-
-    void addIfPresent(String label, double? value, {String suffix = ''}) {
-      if (value == null) return;
-      final formatted = value % 1 == 0
-          ? value.toStringAsFixed(0)
-          : value.toStringAsFixed(1);
-      result.add((label, '$formatted$suffix'));
-    }
-
-    addIfPresent('PM2.5', data.pm25);
-    addIfPresent('PM10', data.pm10);
-    addIfPresent('O3', data.o3);
-    addIfPresent('NO2', data.no2);
-    addIfPresent('SO2', data.so2);
-    addIfPresent('CO', data.co);
-    addIfPresent('Suhu', data.temperature, suffix: ' °C');
-    addIfPresent('Kelembapan', data.humidity, suffix: '%');
-
-    return result;
+  static String _formatNumber(double value) {
+    return value % 1 == 0 ? value.toStringAsFixed(0) : value.toStringAsFixed(1);
   }
 }
 
-class _MetricTile extends StatelessWidget {
-  const _MetricTile({
+class _PollutantBox extends StatelessWidget {
+  const _PollutantBox({
     required this.label,
     required this.value,
+    required this.valueColor,
   });
 
   final String label;
   final String value;
+  final Color valueColor;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
     return Container(
-      constraints: const BoxConstraints(minWidth: 104),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.45),
-        borderRadius: BorderRadius.circular(12),
+        color: UdaraKitaPalette.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             label,
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: colorScheme.onSurfaceVariant,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              color: UdaraKitaPalette.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: 4),
           Text(
             value,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
+            style: TextStyle(
+              fontFamily: 'monospace',
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: valueColor,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
         ],

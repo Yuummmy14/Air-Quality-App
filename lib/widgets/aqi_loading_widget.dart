@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'udara_kita_palette.dart';
+
 /// Tampilan state *Loading* saat `FutureBuilder` menunggu respons server.
 class AqiLoadingWidget extends StatelessWidget {
   const AqiLoadingWidget({
@@ -11,45 +13,60 @@ class AqiLoadingWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final hasCity = cityName != null && cityName!.trim().isNotEmpty;
+    final trimmedCity = cityName?.trim() ?? '';
 
-    return Card(
-      elevation: 0,
-      shape: RoundedRectangleBorder(
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(32),
+      decoration: BoxDecoration(
+        color: UdaraKitaPalette.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(20),
-        side: BorderSide(color: theme.colorScheme.outlineVariant),
+        border: Border.all(color: UdaraKitaPalette.outlineVariant),
       ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(
-              width: 44,
-              height: 44,
-              child: CircularProgressIndicator(strokeWidth: 3.5),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: const BoxDecoration(
+              color: UdaraKitaPalette.surfaceVariant,
+              shape: BoxShape.circle,
             ),
-            const SizedBox(height: 20),
-            Text(
-              'Memuat data kualitas udara...',
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
+            child: const Center(
+              child: SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.5,
+                  color: UdaraKitaPalette.primary,
+                ),
               ),
-              textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 6),
-            Text(
-              hasCity
-                  ? 'Mengambil indeks AQI untuk ${cityName!.trim()}...'
-                  : 'Menghubungi server WAQI...',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-              textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 16),
+          const Text(
+            'Memuat Data Udara...',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              color: UdaraKitaPalette.onSurface,
             ),
-          ],
-        ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            trimmedCity.isNotEmpty
+                ? 'Menghubungi REST API untuk mengambil indeks AQI $trimmedCity...'
+                : 'Menghubungi REST API untuk mengambil indeks AQI terbaru.',
+            style: const TextStyle(
+              fontSize: 14,
+              color: UdaraKitaPalette.onSurfaceVariant,
+              height: 1.45,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ],
       ),
     );
   }
